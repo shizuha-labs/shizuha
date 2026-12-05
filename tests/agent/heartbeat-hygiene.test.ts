@@ -250,7 +250,10 @@ describe('heartbeat context hygiene', () => {
     // In-place: the caller's live array reference now holds the trimmed head.
     expect(live).toEqual([heartbeat]);
     expect(persisted).toEqual([['sess-1', live]]);
-    // Non-heartbeat turns are never trimmed by the shared reset.
+    // PLAT-9203 branch (b): eternal INTERACTIVE carriers ARE ceiling-trimmed
+    // by the shared reset — trim is a ceiling, not a skip (the turn always
+    // ships), persisted + attributed exactly like the heartbeat reset. The
+    // idle-poll hard stop throw remains heartbeat-only at the call sites.
     const interactive = [msg('user', 'y'.repeat(100))];
     expect(applyHeartbeatHardBudgetTrim({
       messages: interactive,
@@ -258,8 +261,10 @@ describe('heartbeat context hygiene', () => {
       sourceKind: 'user',
       hardBudgetTokens: 10,
       estimate,
-      replaceMessages: () => { throw new Error('must not persist'); },
-    })).toEqual({ trimmed: false });
+      replaceMessages: (sid, next) => { persisted.push([sid, next]); },
+    })).toEqual({ trimmed: true });
+    expect(interactive).toHaveLength(1); // newest message kept, oldest dropped
+    expect(persisted).toEqual([['sess-1', live], ['sess-2', interactive]]);
     // Already-fitting heartbeat is a no-op.
     const fits = [heartbeat];
     expect(applyHeartbeatHardBudgetTrim({

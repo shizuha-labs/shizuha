@@ -20,6 +20,7 @@ import {
   heartbeatBudgetConfig,
   HeartbeatOverBudgetError,
   applyHeartbeatHardBudgetTrim,
+  isEternalSourceKind,
   type HeartbeatCompactionAction,
 } from './heartbeat-hygiene.js';
 import {
@@ -583,7 +584,12 @@ export async function* runAgent(agentConfig: AgentConfig, initialPrompt?: string
       // budget than the model hard window so Cortex-backed agents do not carry
       // 100k+ prompts into every scheduler tick.
       const hbBudget = heartbeatBudgetConfig(effectiveContextTokens);
-      const heartbeatOverSoft = promptBudget.sourceKind === 'heartbeat' && promptBudget.promptTokenEstimate > hbBudget.softBudgetTokens;
+      // PLAT-9203 branch (b): the soft budget is an ENGAGE hint for every
+      // eternal transcript family (heartbeats AND preserved interactive
+      // carriers). Heartbeat semantics unchanged; carriers now engage the
+      // summary-preserving semantic pass at the same 120k posture instead of
+      // ratcheting to the window-fraction ceiling through ineffective passes.
+      const eternalOverSoft = isEternalSourceKind(promptBudget.sourceKind) && promptBudget.promptTokenEstimate > hbBudget.softBudgetTokens;
       // One-shot: when compaction/trim rewrote the prompt head, tag the
       // next interactive model call so Cortex attributes its (expected) cold
       // prefill as post_compaction — not the ideally-zero mid-session surface.
@@ -592,8 +598,8 @@ export async function* runAgent(agentConfig: AgentConfig, initialPrompt?: string
       );
       const holdOffProactive = skipProactiveCompactUntilGrowth;
       if (holdOffProactive) skipProactiveCompactUntilGrowth = false;
-      if (heartbeatOverSoft || (needsProactiveCompact && !holdOffProactive)) {
-        preProviderBudgetExceeded = heartbeatOverSoft;
+      if (eternalOverSoft || (needsProactiveCompact && !holdOffProactive)) {
+        preProviderBudgetExceeded = eternalOverSoft;
         logger.info({ turnIndex, effectiveContextTokens, servedModel, compactionWindowMode, promptBudget, hbBudget }, 'Pre-turn compaction triggered');
         await applyAutomaticSemanticCompaction('pre-turn');
         compactionAction = 'compact';
@@ -655,7 +661,10 @@ export async function* runAgent(agentConfig: AgentConfig, initialPrompt?: string
           // poll turn — cached tokens are real cost and a no-op compaction
           // (hina 101637→101637) never self-heals. Interactive turns are
           // unaffected (this branch is sourceKind === 'heartbeat' only).
-          if (promptBudget.promptTokenEstimate > hbBudget.hardBudgetTokens) {
+          // Interactive turns are unaffected — the hard stop stays heartbeat-
+          // only (branch b: carriers are ceiling-trimmed above and always
+          // ship; the never-skip guarantee is untouched).
+          if (promptBudget.sourceKind === 'heartbeat' && promptBudget.promptTokenEstimate > hbBudget.hardBudgetTokens) {
             throw new HeartbeatOverBudgetError(
               promptBudget.promptTokenEstimate,
               hbBudget.hardBudgetTokens,

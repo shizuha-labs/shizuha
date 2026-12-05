@@ -254,8 +254,21 @@ export function trimMessagesToTokenBudget(
  * rewrite as compactionAction='compact', so Cortex attribution and telemetry
  * disagreed between the two paths. Callers set compactionAction from
  * `trimmed` themselves (it is a caller-local discriminator), which makes the
- * two paths behave identically.
+ * two paths behave identically. Branch (b): the reset now binds BOTH eternal
+ * families (heartbeat + preserved interactive carriers) — see
+ * isEternalSourceKind.
  */
+/**
+ * PLAT-9203 branch (b): eternal transcript families — autonomous heartbeats
+ * AND preserved interactive carriers. Both accumulate unboundedly across
+ * beats/breaths; both share the bounded absolute budgets (soft 120k engage /
+ * hard 160k ceiling by default). Fresh short-lived sessions never trip the
+ * threshold estimates, so this family check is safe to bind broadly.
+ */
+export function isEternalSourceKind(kind: PromptSourceKind): boolean {
+  return kind === 'heartbeat' || kind === 'user';
+}
+
 export function applyHeartbeatHardBudgetTrim(args: {
   messages: Message[];
   sessionId: string;
@@ -265,7 +278,16 @@ export function applyHeartbeatHardBudgetTrim(args: {
   replaceMessages: (sessionId: string, next: Message[]) => void;
   turnIndex?: number;
 }): { trimmed: boolean } {
-  if (args.sourceKind !== 'heartbeat') return { trimmed: false };
+  // PLAT-9203 branch (b, 2026-12-06): eternal INTERACTIVE carriers get the
+  // same hard-budget reset. Live face (ni, user_id 89, session 13-1796402501):
+  // the preserved human-carrier thread shipped 158k-266k prompts ratcheting
+  // +69k/h through near-zero-reduction summarize passes because the absolute
+  // posture bound ONLY sourceKind === 'heartbeat' — the interactive ceiling
+  // was the window fraction (~0.70 x 500k), far above the effective-engagement
+  // datum (~266k). Trim is a ceiling, not a skip: the turn always ships
+  // (interactive guarantee kept), the rewrite is persisted + attributed as a
+  // compaction, and the idle-poll hard stop throw below stays heartbeat-only.
+  if (!isEternalSourceKind(args.sourceKind)) return { trimmed: false };
   if (args.estimate(args.messages) <= args.hardBudgetTokens) return { trimmed: false };
   const trimmed = trimMessagesToTokenBudget(args.messages, args.hardBudgetTokens, args.estimate);
   if (!trimmed.trimmed) return { trimmed: false };
