@@ -138,6 +138,21 @@ function appendEfficiencyTelemetryMetrics(lines: string[], agents: AgentHealthIn
   }
 }
 
+function readLastTurnSync(username: string): TurnTelemetryRecord | null {
+  const p = path.join(
+    os.homedir(),
+    '.shizuha', 'claude-sessions', username, 'turn-telemetry.jsonl',
+  );
+  try {
+    const content = fs.readFileSync(p, 'utf-8');
+    const lines = content.trimEnd().split('\n').filter(Boolean);
+    if (lines.length === 0) return null;
+    return JSON.parse(lines[lines.length - 1]!) as TurnTelemetryRecord;
+  } catch {
+    return null;
+  }
+}
+
 function readLastTsSync(username: string): number | null {
   const p = path.join(
     os.homedir(),
@@ -313,6 +328,38 @@ export function buildMetrics(agents: AgentHealthInfo[]): string {
   for (const a of agents) {
     const exhausted = providerExhausted.get(a.username) ?? false;
     lines.push(`shizuha_agent_provider_healthy{agent="${a.username}",cohort="claude"} ${exhausted ? 0 : 1}`);
+  }
+
+  // PLAT-14482 (c): model-lease evidence so alert rules can exclude the
+  // alive-but-leaseless oscillation state directly. 1 = the seat's last
+  // completed turn ran on its primary self-hosted model within the lease
+  // window (lease-held evidence, Hive lease TTL 30m + slack); 0 = the seat
+  // is up but holds no lease (on-demand wake still waiting on a full pool).
+  // Emitted ONLY for self-hosted-model seats: a claude-cohort seat never
+  // holds a Cortex model lease, so its absent series never suppresses a
+  // page. Roll-order safe: rules may `unless on(agent) … == 0` only after
+  // the fleet exporter rolls — an absent series is never exclusion.
+  const leaseWindowMs = Number(
+    process.env.AGENT_HEALTH_MODEL_LEASE_WINDOW_MS ?? 35 * 60 * 1000,
+  );
+  const selfHostedRe = /cortex|vllm/i;
+  const selfHostedModelRe = /^(glm|deepseek)/i;
+  for (const a of agents) {
+    const rec = readLastTurnSync(a.username);
+    if (!rec) continue;
+    const providerSelfHosted = selfHostedRe.test(rec.provider || '')
+      || selfHostedModelRe.test(rec.model || '');
+    if (!providerSelfHosted) continue;
+    const recent = typeof rec.ts === 'number' && rec.ts > 0
+      && (Date.now() - rec.ts) < leaseWindowMs;
+    const modelLabel = String(rec.model || 'unknown')
+      .toLowerCase()
+      .replace(/[^a-z0-9._-]/g, '');
+    lines.push(
+      '# HELP shizuha_agent_model_lease_evidence 1 if the seat\'s last completed turn ran on its primary self-hosted model within the lease window; 0 = alive-but-leaseless (PLAT-14482c).',
+      '# TYPE shizuha_agent_model_lease_evidence gauge',
+      `shizuha_agent_model_lease_evidence{agent="${a.username}",model="${modelLabel}"} ${recent ? 1 : 0}`,
+    );
   }
 
   const autoAndon = getAutoAndonMetricsSnapshot();
