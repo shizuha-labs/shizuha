@@ -12,6 +12,7 @@ import {
   classifyPromptText,
   estimatePromptTokenBudget,
   heartbeatBudgetConfig,
+  isEternalSourceKind,
   type HeartbeatCompactionAction,
 } from './agent/heartbeat-hygiene.js';
 import { StruggleAnalyzer } from './agent/struggle-analyzer.js';
@@ -3155,9 +3156,13 @@ async function* runAgentWithPrompt(
         reportedPromptTokens: effectiveReportedPromptTokens,
       });
       const hbBudget = heartbeatBudgetConfig(maxContextTokens);
-      const heartbeatOverSoft = promptBudget.sourceKind === 'heartbeat' && promptBudget.promptTokenEstimate > hbBudget.softBudgetTokens;
-      if (await compactAutomaticallyIfNeeded(effectiveReportedPromptTokens, heartbeatOverSoft)) {
-        preProviderBudgetExceeded = heartbeatOverSoft;
+      // PLAT-9203 branch (b): soft budget = ENGAGE hint for every eternal
+      // transcript family (heartbeat + preserved interactive carriers) —
+      // heartbeat semantics unchanged, carriers stop ratcheting to the
+      // window-fraction ceiling through near-zero-reduction passes.
+      const eternalOverSoft = isEternalSourceKind(promptBudget.sourceKind) && promptBudget.promptTokenEstimate > hbBudget.softBudgetTokens;
+      if (await compactAutomaticallyIfNeeded(effectiveReportedPromptTokens, eternalOverSoft)) {
+        preProviderBudgetExceeded = eternalOverSoft;
         compactionAction = 'compact';
         effectiveReportedPromptTokens = 0;
         promptBudget = estimatePromptTokenBudget({
@@ -3201,8 +3206,10 @@ async function* runAgentWithPrompt(
           compactionAction = 'compact';
           // PLAT-9203 idle-poll hard stop: still over the hard budget after
           // trim/compaction — do not ship the turn (cached tokens are real
-          // cost; no-op compaction never self-heals). Heartbeat-only branch.
-          if (promptBudget.promptTokenEstimate > hbBudget.hardBudgetTokens) {
+          // cost; no-op compaction never self-heals). Heartbeat-only branch:
+          // branch (b) carriers are ceiling-trimmed above and ALWAYS ship
+          // (the interactive never-skip guarantee is untouched).
+          if (promptBudget.sourceKind === 'heartbeat' && promptBudget.promptTokenEstimate > hbBudget.hardBudgetTokens) {
             throw new HeartbeatOverBudgetError(
               promptBudget.promptTokenEstimate,
               hbBudget.hardBudgetTokens,
