@@ -27,88 +27,6 @@ html, body {
 
 /* Desktop stage — same glass language as shizuha.com / Hive (hv-panel, hv-grid-bg).
    Dark is the console. Light stays airy. Motion is ambient, not per-control. */
-.sd-stage {
-  position: relative;
-  background-color: #f4f5fb;
-  color: #2d3440;
-  background-image:
-    radial-gradient(ellipse 60% 42% at 50% -8%, rgba(99, 102, 241, 0.14), transparent 62%),
-    radial-gradient(ellipse 42% 40% at 100% 100%, rgba(139, 92, 246, 0.12), transparent 58%);
-}
-.dark .sd-stage {
-  background-color: #0c0c14;
-  color: #e7e8f0;
-  background-image:
-    radial-gradient(ellipse 58% 48% at 38% 16%, rgba(49, 46, 129, 0.72), transparent 64%),
-    radial-gradient(ellipse 48% 58% at 96% 92%, rgba(88, 28, 135, 0.62), transparent 62%);
-}
-.sd-stage::before {
-  content: '';
-  position: fixed;
-  inset: 0;
-  z-index: 0;
-  pointer-events: none;
-  background: transparent;
-}
-.sd-stage > * {
-  position: relative;
-  z-index: 1;
-}
-@keyframes sd-aurora {
-  from { transform: translate3d(0, 0, 0) scale(1); }
-  to { transform: translate3d(0, 1.5%, 0) scale(1.04); }
-}
-.sd-sidebar {
-  background-color: #101018;
-  color: #d4d4d8;
-  border-right: 1px solid rgba(255, 255, 255, 0.06);
-}
-.sd-chrome,
-.sd-composer {
-  background-color: rgba(255, 255, 255, 0.72);
-  border-color: rgba(15, 23, 42, 0.08);
-  backdrop-filter: blur(18px);
-}
-.dark .sd-chrome,
-.dark .sd-composer {
-  background-color: transparent;
-  background-image: linear-gradient(180deg, rgba(255, 255, 255, 0.045), rgba(255, 255, 255, 0.015));
-  border-color: rgba(255, 255, 255, 0.07);
-  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.05);
-}
-.sd-panel {
-  border-radius: 1.5rem;
-  border: 1px solid rgba(15, 23, 42, 0.08);
-  background: rgba(255, 255, 255, 0.82);
-  box-shadow: 0 1px 2px rgba(15, 23, 42, 0.04), 0 24px 60px -28px rgba(15, 23, 42, 0.28);
-  backdrop-filter: blur(18px);
-}
-.dark .sd-panel {
-  border-color: rgba(255, 255, 255, 0.08);
-  background-color: transparent;
-  background-image: linear-gradient(180deg, rgba(255, 255, 255, 0.06), rgba(255, 255, 255, 0.02));
-  box-shadow:
-    0 0 0 1px rgba(34, 211, 238, 0.05),
-    0 24px 60px -28px rgba(0, 0, 0, 0.85),
-    inset 0 1px 0 rgba(255, 255, 255, 0.06);
-}
-.sd-field {
-  width: 100%;
-  border-radius: 0.85rem;
-  border: 1px solid rgba(15, 23, 42, 0.1);
-  background: rgba(255, 255, 255, 0.8);
-  color: inherit;
-  transition: border-color 160ms ease, box-shadow 160ms ease;
-}
-.dark .sd-field {
-  border-color: rgba(255, 255, 255, 0.1);
-  background: rgba(255, 255, 255, 0.04);
-}
-.sd-field:focus {
-  outline: none;
-  border-color: rgba(8, 145, 178, 0.7);
-  box-shadow: 0 0 0 3px rgba(8, 145, 178, 0.18);
-}
 .sd-mark {
   position: relative;
   display: grid;
@@ -300,4 +218,158 @@ html, body {
 }
 .animate-pulse {
   animation: pulse 2s ease-in-out infinite;
+}
+
+/* ===== SCLI-810: desktop glass language (shizuha.com home / Hive glass) =====
+   Ambient field + glassy panels. Accent stays the Shizuha cyan family; the
+   depth glows borrow Hive's crown/floor language (cyan crown, violet floor).
+   Motion is ambient-only: slow glow drift, live ring, hover lift. */
+
+.sd-field {
+  background-color: #f6f8fb;
+  background-image:
+    radial-gradient(ellipse 70% 45% at 50% -8%, rgba(6, 182, 212, 0.06), transparent),
+    linear-gradient(rgba(100, 116, 139, 0.05) 1px, transparent 1px),
+    linear-gradient(90deg, rgba(100, 116, 139, 0.05) 1px, transparent 1px);
+  background-size: 100% 100%, 44px 44px, 44px 44px;
+}
+.dark .sd-field {
+  /* Desktop console stage: deep near-black with a recessive grid. The cyan
+     crown + violet floor glows live on a fixed pseudo-layer (below) so the
+     ambient depth stays put while content scrolls — no per-frame repaint
+     cost from background-attachment: fixed. */
+  position: relative;
+  background-color: #0b0b12;
+  background-image:
+    linear-gradient(rgba(148, 163, 184, 0.024) 1px, transparent 1px),
+    linear-gradient(90deg, rgba(148, 163, 184, 0.024) 1px, transparent 1px);
+  background-size: 46px 46px, 46px 46px;
+}
+.dark .sd-field::before {
+  content: '';
+  position: fixed;
+  inset: 0;
+  z-index: 0;
+  pointer-events: none;
+  background-image:
+    radial-gradient(ellipse 90% 55% at 50% -12%, rgba(34, 211, 238, 0.09), transparent 60%),
+    radial-gradient(ellipse 55% 45% at 92% 108%, rgba(124, 58, 237, 0.12), transparent 60%);
+}
+.sd-field > * {
+  position: relative;
+  z-index: 1;
+}
+
+.sd-glass {
+  border-radius: 1rem;
+  border: 1px solid rgba(24, 28, 39, 0.08);
+  background-color: rgba(255, 255, 255, 0.92);
+  box-shadow: 0 1px 2px rgba(15, 23, 42, 0.04), 0 8px 24px -16px rgba(15, 23, 42, 0.10);
+}
+.dark .sd-glass {
+  /* Glassy elevated surface — layered gradient + glass top-edge + deep
+     ambient shadow (Hive .hv-panel dark face). */
+  background-color: transparent;
+  background-image: linear-gradient(180deg, rgba(255, 255, 255, 0.045), rgba(255, 255, 255, 0.012));
+  border-color: rgba(255, 255, 255, 0.075);
+  box-shadow: 0 0 0 1px rgba(34, 211, 238, 0.04), 0 18px 40px -22px rgba(0, 0, 0, 0.82), inset 0 1px 0 rgba(255, 255, 255, 0.05);
+}
+.sd-glass-hover {
+  transition: transform 0.2s ease, border-color 0.2s ease, box-shadow 0.2s ease;
+}
+.sd-glass-hover:hover {
+  transform: translateY(-2px);
+  border-color: rgba(34, 211, 238, 0.35);
+  box-shadow: 0 16px 32px -14px rgba(6, 182, 212, 0.18);
+}
+.dark .sd-glass-hover:hover {
+  border-color: rgba(34, 211, 238, 0.3);
+  box-shadow: 0 0 0 1px rgba(34, 211, 238, 0.14), 0 26px 50px -24px rgba(8, 51, 68, 0.55), inset 0 1px 0 rgba(255, 255, 255, 0.06);
+}
+
+/* Translucent chrome bars (header, composer) over the ambient field. */
+.sd-bar {
+  background-color: rgba(247, 250, 252, 0.82);
+  backdrop-filter: blur(12px);
+  -webkit-backdrop-filter: blur(12px);
+  border-color: rgba(24, 28, 39, 0.08);
+}
+.dark .sd-bar {
+  background-color: rgba(13, 13, 20, 0.72);
+  border-color: rgba(255, 255, 255, 0.06);
+}
+
+/* Console sidebar — deep near-black chrome in BOTH themes (the product
+   family's signature console), cyan crown glow + cyan active accent. */
+.sd-sidebar {
+  background-color: #12121a;
+  background-image: radial-gradient(ellipse 130% 26% at 50% 0%, rgba(34, 211, 238, 0.08), transparent 70%);
+}
+.sd-nav-item {
+  transition: background-color 0.15s ease, color 0.15s ease;
+}
+.sd-nav-item:hover {
+  background-color: rgba(255, 255, 255, 0.05);
+  color: #f4f4f5;
+}
+.sd-nav-item-active {
+  color: #67e8f9;
+  font-weight: 500;
+  background-image: linear-gradient(90deg, rgba(34, 211, 238, 0.14), rgba(34, 211, 238, 0.02));
+  box-shadow: inset 2px 0 0 0 #22d3ee, 0 8px 20px -14px rgba(34, 211, 238, 0.55);
+}
+
+.sd-input {
+  border-radius: 0.5rem;
+  border: 1px solid rgba(24, 28, 39, 0.12);
+  background-color: #ffffff;
+  color: #27272a;
+  transition: border-color 0.15s ease, box-shadow 0.15s ease;
+}
+.sd-input::placeholder { color: #a1a1aa; }
+.sd-input:focus {
+  outline: none;
+  border-color: rgba(8, 145, 178, 0.6);
+  box-shadow: 0 0 0 1px rgba(6, 182, 212, 0.3);
+}
+.dark .sd-input {
+  border-color: rgba(255, 255, 255, 0.1);
+  background-color: rgba(255, 255, 255, 0.04);
+  color: #e7e8f0;
+}
+.dark .sd-input::placeholder { color: #52525b; }
+.dark .sd-input:focus {
+  border-color: rgba(34, 211, 238, 0.55);
+  box-shadow: 0 0 0 1px rgba(34, 211, 238, 0.28);
+}
+
+.sd-kicker {
+  font-family: 'JetBrains Mono', 'Fira Code', monospace;
+  font-size: 10px;
+  text-transform: uppercase;
+  letter-spacing: 0.22em;
+  color: #a1a1aa;
+}
+.dark .sd-kicker { color: #52525b; }
+
+/* Live ring — status pulse around an active agent card (cyan running,
+   violet thinking, amber tool). Ambient motion, ~1.7s ease-out. */
+@keyframes sd-live-ring {
+  0% { opacity: 0.6; transform: scale(0.9); }
+  70% { opacity: 0; transform: scale(1.65); }
+  100% { opacity: 0; transform: scale(1.65); }
+}
+.sd-live-ring {
+  position: absolute;
+  inset: -3px;
+  border-radius: 0.95rem;
+  border: 2px solid rgba(34, 211, 238, 0.4);
+  animation: sd-live-ring 1.7s ease-out infinite;
+  pointer-events: none;
+}
+.sd-live-ring-thinking { border-color: rgba(139, 92, 246, 0.5); }
+.sd-live-ring-tool { border-color: rgba(245, 158, 11, 0.55); }
+
+@media (prefers-reduced-motion: reduce) {
+  .sd-live-ring { animation: none; opacity: 0; }
 }

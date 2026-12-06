@@ -64,8 +64,8 @@ export function ForcePasswordChange({ onPasswordChanged, onLogout }: ForcePasswo
   }, [currentPassword, newPassword, confirmPassword, busy, onPasswordChanged]);
 
   return (
-    <div className="h-[100dvh] flex items-center justify-center bg-zinc-950 px-4">
-      <div className="w-full max-w-sm">
+    <div className="sd-field h-[100dvh] flex items-center justify-center px-4">
+      <div className="w-full max-w-sm sd-glass px-6 sm:px-8 py-8">
         {/* Header */}
         <div className="text-center mb-6">
           <div className="w-14 h-14 rounded-2xl bg-amber-600/20 flex items-center justify-center mx-auto mb-4">
@@ -93,7 +93,7 @@ export function ForcePasswordChange({ onPasswordChanged, onLogout }: ForcePasswo
               autoComplete="current-password"
               autoFocus
               disabled={busy}
-              className="w-full bg-zinc-800 border border-zinc-700 rounded-lg px-3.5 py-2.5 text-sm text-zinc-100 placeholder-zinc-500 focus:outline-none focus:border-shizuha-600 focus:ring-1 focus:ring-shizuha-600/30 transition-colors disabled:opacity-50"
+              className="w-full sd-input px-3.5 py-2.5 text-sm disabled:opacity-50"
               placeholder="Current password"
             />
           </div>
@@ -109,7 +109,7 @@ export function ForcePasswordChange({ onPasswordChanged, onLogout }: ForcePasswo
               onChange={(e) => setNewPassword(e.target.value)}
               autoComplete="new-password"
               disabled={busy}
-              className="w-full bg-zinc-800 border border-zinc-700 rounded-lg px-3.5 py-2.5 text-sm text-zinc-100 placeholder-zinc-500 focus:outline-none focus:border-shizuha-600 focus:ring-1 focus:ring-shizuha-600/30 transition-colors disabled:opacity-50"
+              className="w-full sd-input px-3.5 py-2.5 text-sm disabled:opacity-50"
               placeholder="New password (min 8 characters)"
             />
           </div>
@@ -125,7 +125,7 @@ export function ForcePasswordChange({ onPasswordChanged, onLogout }: ForcePasswo
               onChange={(e) => setConfirmPassword(e.target.value)}
               autoComplete="new-password"
               disabled={busy}
-              className="w-full bg-zinc-800 border border-zinc-700 rounded-lg px-3.5 py-2.5 text-sm text-zinc-100 placeholder-zinc-500 focus:outline-none focus:border-shizuha-600 focus:ring-1 focus:ring-shizuha-600/30 transition-colors disabled:opacity-50"
+              className="w-full sd-input px-3.5 py-2.5 text-sm disabled:opacity-50"
               placeholder="Confirm new password"
             />
           </div>
@@ -139,7 +139,7 @@ export function ForcePasswordChange({ onPasswordChanged, onLogout }: ForcePasswo
           <button
             type="submit"
             disabled={!currentPassword || !newPassword || !confirmPassword || busy}
-            className="w-full bg-shizuha-600 hover:bg-shizuha-500 disabled:bg-zinc-700 disabled:cursor-not-allowed text-white text-sm font-medium rounded-lg py-2.5 transition-colors cursor-pointer flex items-center justify-center gap-2"
+            className="w-full bg-shizuha-600 hover:bg-shizuha-500 disabled:bg-shizuha-900 disabled:cursor-not-allowed text-white text-sm font-medium rounded-lg py-2.5 transition-colors cursor-pointer flex items-center justify-center gap-2"
           >
             {busy ? (
               <>
@@ -177,8 +177,8 @@ export function LoginScreen({ onLogin, error, isLoading }: LoginScreenProps) {
   );
 
   return (
-    <div className="sd-stage h-[100dvh] flex items-center justify-center px-4">
-      <div className="sd-panel w-full max-w-sm px-6 py-8">
+    <div className="sd-field h-[100dvh] flex items-center justify-center px-4">
+      <div className="w-full max-w-sm sd-glass px-6 sm:px-8 py-8">
         <div className="text-center mb-8">
           <div className="sd-mark mx-auto mb-4 text-2xl font-bold text-cyan-200">S</div>
           <p className="sd-kicker">Shizuha Desktop</p>
@@ -200,7 +200,7 @@ export function LoginScreen({ onLogin, error, isLoading }: LoginScreenProps) {
               autoComplete="username"
               autoFocus
               disabled={isLoading}
-              className="sd-field px-3.5 py-2.5 text-sm placeholder-zinc-500 disabled:opacity-50"
+              className="w-full sd-input px-3.5 py-2.5 text-sm disabled:opacity-50"
               placeholder="shizuha"
             />
           </div>
@@ -216,7 +216,7 @@ export function LoginScreen({ onLogin, error, isLoading }: LoginScreenProps) {
               onChange={(e) => setPassword(e.target.value)}
               autoComplete="current-password"
               disabled={isLoading}
-              className="sd-field px-3.5 py-2.5 text-sm placeholder-zinc-500 disabled:opacity-50"
+              className="w-full sd-input px-3.5 py-2.5 text-sm disabled:opacity-50"
               placeholder="Password"
             />
           </div>
@@ -230,7 +230,7 @@ export function LoginScreen({ onLogin, error, isLoading }: LoginScreenProps) {
           <button
             type="submit"
             disabled={!username.trim() || !password || isLoading}
-            className="w-full bg-shizuha-600 hover:bg-shizuha-500 disabled:bg-zinc-700 disabled:cursor-not-allowed text-white text-sm font-medium rounded-lg py-2.5 transition-colors cursor-pointer flex items-center justify-center gap-2"
+            className="w-full bg-shizuha-600 hover:bg-shizuha-500 disabled:bg-shizuha-900 disabled:cursor-not-allowed text-white text-sm font-medium rounded-lg py-2.5 transition-colors cursor-pointer flex items-center justify-center gap-2"
           >
             {isLoading ? (
               <>
@@ -244,7 +244,7 @@ export function LoginScreen({ onLogin, error, isLoading }: LoginScreenProps) {
         </form>
 
         {/* First-run setup hint */}
-        <div className="mt-6 bg-zinc-800/50 border border-zinc-700/50 rounded-lg px-4 py-3">
+        <div className="mt-6 bg-white/[0.04] border border-white/[0.08] rounded-lg px-4 py-3">
           <p className="text-xs text-zinc-400 text-center">
             First run: use <span className="text-zinc-300 font-mono">SHIZUHA_DASHBOARD_PASSWORD</span> or the one-time setup password printed in the local daemon log.
           </p>

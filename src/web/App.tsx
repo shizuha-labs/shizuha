@@ -532,7 +532,7 @@ export default function App() {
   // Tab guard — only one dashboard tab allowed at a time
   if (tabGuard.isActive === false) {
     return (
-      <div className="h-[100dvh] flex items-center justify-center bg-zinc-950">
+      <div className="sd-field h-[100dvh] flex items-center justify-center">
         <div className="flex flex-col items-center gap-6 text-center px-6 max-w-md">
           <div className="w-16 h-16 rounded-2xl bg-shizuha-600/20 flex items-center justify-center">
             <svg xmlns="http://www.w3.org/2000/svg" className="w-8 h-8 text-shizuha-400" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={1.5}>
@@ -559,7 +559,7 @@ export default function App() {
   // Loading
   if (authState === 'loading' || tabGuard.isActive === null) {
     return (
-      <div className="h-[100dvh] flex items-center justify-center bg-zinc-950">
+      <div className="sd-field h-[100dvh] flex items-center justify-center">
         <div className="flex items-center gap-3 text-zinc-500">
           <div className="w-5 h-5 border-2 border-zinc-700 border-t-zinc-400 rounded-full animate-spin" />
           <span className="text-sm">Connecting...</span>
@@ -600,7 +600,7 @@ export default function App() {
   const agentThinking = selectedAgent ? getAgentThinking(selectedAgent) : undefined;
 
   return (
-    <div className="sd-stage h-[100dvh] flex overflow-hidden">
+    <div className="sd-field h-[100dvh] flex overflow-hidden">
       {/* Mobile sidebar backdrop */}
       {sidebarOpen && (
         <div
@@ -672,13 +672,13 @@ export default function App() {
       {/* Main content */}
       <div className="flex min-h-0 min-w-0 flex-1 flex-col">
         {/* Header */}
-        <header className="sd-chrome flex min-w-0 items-center justify-between gap-2 px-2 sm:px-4 py-2 sm:py-2.5 border-b safe-top">
+        <header className="flex min-w-0 items-center justify-between gap-2 px-2 sm:px-4 py-2 sm:py-2.5 border-b sd-bar safe-top">
           <div className="flex min-w-0 flex-1 items-center gap-1.5 sm:gap-2.5">
             {/* Sidebar toggle — only when sidebar is closed */}
             {!sidebarOpen && (
               <button
                 onClick={() => setSidebarOpen(true)}
-                className="w-8 h-8 flex items-center justify-center text-zinc-500 hover:text-zinc-300 hover:bg-zinc-800 rounded-lg transition-colors cursor-pointer"
+                className="w-8 h-8 flex items-center justify-center text-zinc-500 hover:text-zinc-300 hover:bg-white/[0.06] rounded-lg transition-colors cursor-pointer"
                 title="Toggle sidebar (Ctrl+B)"
               >
                 <svg className="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={2}>
@@ -691,14 +691,14 @@ export default function App() {
             {selectedAgent ? (
               <button
                 onClick={() => setProfileOpen(true)}
-                className="flex min-w-0 max-w-full items-center gap-2 hover:bg-zinc-800 rounded-lg px-1.5 py-1 transition-colors cursor-pointer"
+                className="flex min-w-0 max-w-full items-center gap-2 hover:bg-white/[0.06] rounded-lg px-1.5 py-1 transition-colors cursor-pointer"
                 title="View agent settings"
               >
                 <div className="w-7 h-7 sm:w-8 sm:h-8 rounded-full bg-shizuha-600 flex items-center justify-center relative">
                   <span className="text-xs sm:text-sm font-bold text-white">
                     {selectedAgent.name.slice(0, 2).toUpperCase()}
                   </span>
-                  <span className={`absolute -bottom-0.5 -right-0.5 w-2.5 h-2.5 rounded-full border-2 border-zinc-900 ${
+                  <span className={`absolute -bottom-0.5 -right-0.5 w-2.5 h-2.5 rounded-full border-2 border-[#0b0b12] ${
                     selectedAgent.status === 'running' ? 'bg-green-400'
                       : selectedAgent.status === 'error' ? 'bg-red-400'
                       : selectedAgent.status === 'starting' ? 'bg-yellow-400 animate-pulse'
@@ -738,7 +738,7 @@ export default function App() {
           <div className="flex shrink-0 items-center gap-1 sm:gap-1.5">
             {/* Chat / Activity tab toggle */}
             {selectedAgent && (
-              <div className="flex bg-zinc-800 rounded-lg p-0.5 mr-1">
+              <div className="flex bg-white/[0.06] rounded-lg p-0.5 mr-1">
                 <button
                   onClick={() => setActiveView('chat')}
                   className={`px-2.5 py-1 rounded-md text-[11px] font-medium transition-colors ${activeView === 'chat' ? 'bg-zinc-700 text-zinc-200' : 'text-zinc-500 hover:text-zinc-300'}`}
@@ -769,7 +769,7 @@ export default function App() {
                   }
                 }}
                 disabled={restarting}
-                className="w-8 h-8 flex items-center justify-center text-zinc-500 hover:text-amber-400 hover:bg-zinc-800 rounded-lg transition-colors cursor-pointer disabled:opacity-50"
+                className="w-8 h-8 flex items-center justify-center text-zinc-500 hover:text-amber-400 hover:bg-white/[0.06] rounded-lg transition-colors cursor-pointer disabled:opacity-50"
                 title="Restart agent"
               >
                 <svg className={`w-4 h-4 ${restarting ? 'animate-spin' : ''}`} fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={2}>
@@ -805,7 +805,7 @@ export default function App() {
                   }
                 }}
                 disabled={resettingSession}
-                className="w-8 h-8 flex items-center justify-center text-zinc-500 hover:text-rose-400 hover:bg-zinc-800 rounded-lg transition-colors cursor-pointer disabled:opacity-50"
+                className="w-8 h-8 flex items-center justify-center text-zinc-500 hover:text-rose-400 hover:bg-white/[0.06] rounded-lg transition-colors cursor-pointer disabled:opacity-50"
                 title="Reset runtime session"
               >
                 <svg className={`w-4 h-4 ${resettingSession ? 'animate-pulse' : ''}`} fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={2}>
@@ -818,7 +818,7 @@ export default function App() {
             {selectedAgent && chat.messages.length > 0 && (
               <button
                 onClick={() => chat.clearMessages()}
-                className="w-8 h-8 flex items-center justify-center text-zinc-500 hover:text-red-400 hover:bg-zinc-800 rounded-lg transition-colors cursor-pointer"
+                className="w-8 h-8 flex items-center justify-center text-zinc-500 hover:text-red-400 hover:bg-white/[0.06] rounded-lg transition-colors cursor-pointer"
                 title="Clear chat"
               >
                 <svg className="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={2}>
@@ -831,7 +831,7 @@ export default function App() {
             {selectedAgent && (
               <button
                 onClick={() => chat.clearAllMessages()}
-                className="w-8 h-8 flex items-center justify-center text-zinc-500 hover:text-red-400 hover:bg-zinc-800 rounded-lg transition-colors cursor-pointer"
+                className="w-8 h-8 flex items-center justify-center text-zinc-500 hover:text-red-400 hover:bg-white/[0.06] rounded-lg transition-colors cursor-pointer"
                 title="Clear all chats"
               >
                 <svg className="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={2}>
@@ -844,7 +844,7 @@ export default function App() {
             {selectedAgent && (
               <button
                 onClick={() => setSearchOpen((v) => !v)}
-                className="flex w-8 h-8 items-center justify-center text-zinc-500 hover:text-zinc-300 hover:bg-zinc-800 rounded-lg transition-colors cursor-pointer"
+                className="flex w-8 h-8 items-center justify-center text-zinc-500 hover:text-zinc-300 hover:bg-white/[0.06] rounded-lg transition-colors cursor-pointer"
                 title="Search (Ctrl+F)"
               >
                 <svg className="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={2}>
@@ -856,7 +856,7 @@ export default function App() {
             {/* Command palette */}
             <button
               onClick={() => setCommandPaletteOpen(true)}
-              className="w-8 h-8 flex items-center justify-center text-zinc-500 hover:text-zinc-300 hover:bg-zinc-800 rounded-lg transition-colors cursor-pointer"
+              className="w-8 h-8 flex items-center justify-center text-zinc-500 hover:text-zinc-300 hover:bg-white/[0.06] rounded-lg transition-colors cursor-pointer"
               title="Command palette (Ctrl+K)"
             >
               <svg className="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={2}>
@@ -867,7 +867,7 @@ export default function App() {
             {/* Tasks */}
             <button
               onClick={() => setTaskBoardOpen(true)}
-              className="w-8 h-8 flex items-center justify-center text-zinc-500 hover:text-zinc-300 hover:bg-zinc-800 rounded-lg transition-colors cursor-pointer"
+              className="w-8 h-8 flex items-center justify-center text-zinc-500 hover:text-zinc-300 hover:bg-white/[0.06] rounded-lg transition-colors cursor-pointer"
               title="Tasks"
             >
               <svg className="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={1.5}>
@@ -878,7 +878,7 @@ export default function App() {
             {/* Workflows */}
             <button
               onClick={() => setWorkflowsOpen(true)}
-              className="w-8 h-8 flex items-center justify-center text-zinc-500 hover:text-zinc-300 hover:bg-zinc-800 rounded-lg transition-colors cursor-pointer"
+              className="w-8 h-8 flex items-center justify-center text-zinc-500 hover:text-zinc-300 hover:bg-white/[0.06] rounded-lg transition-colors cursor-pointer"
               title="Workflows"
             >
               <svg className="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={1.5}>
@@ -889,7 +889,7 @@ export default function App() {
             {/* Settings */}
             <button
               onClick={() => setSettingsOpen(true)}
-              className="w-8 h-8 flex items-center justify-center text-zinc-500 hover:text-zinc-300 hover:bg-zinc-800 rounded-lg transition-colors cursor-pointer"
+              className="w-8 h-8 flex items-center justify-center text-zinc-500 hover:text-zinc-300 hover:bg-white/[0.06] rounded-lg transition-colors cursor-pointer"
               title="Settings"
             >
               <svg className="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={1.5}>
@@ -901,7 +901,7 @@ export default function App() {
             {/* Theme toggle */}
             <button
               onClick={toggleTheme}
-              className="hidden sm:flex w-8 h-8 items-center justify-center text-zinc-500 hover:text-zinc-300 hover:bg-zinc-800 rounded-lg transition-colors cursor-pointer"
+              className="hidden sm:flex w-8 h-8 items-center justify-center text-zinc-500 hover:text-zinc-300 hover:bg-white/[0.06] rounded-lg transition-colors cursor-pointer"
               title={`Switch to ${theme === 'dark' ? 'light' : 'dark'} mode`}
             >
               {theme === 'dark' ? '☀' : '🌙'}
@@ -987,7 +987,7 @@ export default function App() {
 
         {/* Mobile-only compact status strip */}
         {selectedAgent && (
-          <div className="flex items-center justify-between px-3 py-1 border-t border-zinc-800 bg-zinc-950 text-[10px] sm:hidden">
+          <div className="flex items-center justify-between px-3 py-1 border-t sd-bar text-[10px] sm:hidden">
             <div className="flex items-center gap-2 min-w-0">
               {chat.wsConnected !== undefined && (
                 <span className={`w-1.5 h-1.5 rounded-full flex-shrink-0 ${chat.wsConnected ? 'bg-green-400' : 'bg-red-400 animate-pulse'}`} />
@@ -1084,17 +1084,17 @@ function NoAgentSelected({ onOpenSidebar, sidebarOpen }: { onOpenSidebar: () => 
   return (
     <div className="min-h-0 flex-1 overflow-y-auto">
       <div className="flex flex-col items-center px-4 py-4">
-        <div className="sd-panel w-full max-w-md px-4 py-4 sm:px-6">
+        <div className="sd-glass sd-glass-hover w-full max-w-md px-4 py-4 sm:px-6">
           <h1 data-testid="desktop-hero" className="text-3xl font-light tracking-tight">
             <span className="text-indigo-400/70">静葉</span>{' '}
             <span className="font-medium">Shizuha</span>
           </h1>
-          <p className="mt-1 text-sm text-zinc-400">Select an agent, or sign in below.</p>
+          <p className="sd-kicker mt-1">Select an agent, or sign in below.</p>
           <LocalModelCard onSaved={() => {}} />
           {!sidebarOpen && (
             <button
               onClick={onOpenSidebar}
-              className="mt-4 px-4 py-2 bg-indigo-600 hover:bg-indigo-500 text-white text-sm rounded-lg transition-colors cursor-pointer"
+              className="mt-4 px-4 py-2 bg-shizuha-600 hover:bg-shizuha-500 text-white text-sm rounded-lg transition-colors cursor-pointer"
             >
               Show Agents
             </button>

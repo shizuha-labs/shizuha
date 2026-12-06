@@ -112,7 +112,7 @@ export const ChatView = forwardRef<ChatViewHandle, ChatViewProps>(function ChatV
       {showScrollDown && (
         <button
           onClick={scrollToBottom}
-          className="absolute bottom-4 left-1/2 -translate-x-1/2 z-10 w-9 h-9 rounded-full bg-zinc-700 hover:bg-zinc-600 border border-zinc-600 shadow-lg flex items-center justify-center transition-all cursor-pointer"
+          className="absolute bottom-4 left-1/2 -translate-x-1/2 z-10 w-9 h-9 rounded-full sd-glass hover:bg-white/[0.1] shadow-lg flex items-center justify-center transition-all cursor-pointer"
           title="Scroll to bottom"
         >
           <svg width="16" height="16" viewBox="0 0 16 16" fill="none" className="text-zinc-300">
@@ -128,19 +128,21 @@ function WelcomeScreen({ onLocalModel, agentId }: { onLocalModel?: (modelId: str
   const short = useShortWindow();
   return (
     <div className={`flex w-full flex-col items-center text-center ${short ? 'px-3 pb-1 pt-1' : 'px-4 pb-8 pt-6'}`}>
-      <h1
-        data-testid="desktop-hero"
-        className={`font-light tracking-tight ${short ? 'text-2xl leading-tight' : 'text-4xl sm:text-5xl'}`}
-      >
-        <span className="text-indigo-400/70">静葉</span>{' '}
-        <span className="font-medium text-zinc-100">Shizuha</span>
-      </h1>
-      <p className={`text-zinc-400 ${short ? 'mt-0.5 text-xs' : 'mt-3 text-lg'}`}>Talk to your agent</p>
-      {onLocalModel && (
-        <div className={`w-full max-w-md ${short ? 'mt-2' : 'mt-6'}`}>
-          <LocalModelCard onSaved={onLocalModel} agentId={agentId} />
-        </div>
-      )}
+      <div className={`sd-glass sd-glass-hover relative w-full max-w-md ${short ? 'px-4 py-3' : 'px-8 py-8'}`}>
+        <h1
+          data-testid="desktop-hero"
+          className={`font-light tracking-tight ${short ? 'text-2xl leading-tight' : 'text-4xl sm:text-5xl'}`}
+        >
+          <span className="text-indigo-400/70">静葉</span>{' '}
+          <span className="font-medium text-zinc-100">Shizuha</span>
+        </h1>
+        <p className={`sd-kicker text-zinc-400 ${short ? 'mt-0.5 text-xs' : 'mt-3 text-lg'}`}>Talk to your agent</p>
+        {onLocalModel && (
+          <div className={`w-full max-w-md ${short ? 'mt-2' : 'mt-6'}`}>
+            <LocalModelCard onSaved={onLocalModel} agentId={agentId} />
+          </div>
+        )}
+      </div>
     </div>
   );
 }
