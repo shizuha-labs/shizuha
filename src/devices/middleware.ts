@@ -12,6 +12,12 @@ const PUBLIC_PATHS = new Set([
   '/manifest.json',
   '/sw.js',
   '/v1/voice/s2s',
+  // PLAT-8691: people-ops primitives authenticate via Ed25519 challenge —
+  // the challenge and its signature exchange must be reachable without a
+  // device token (the client has none at mint time); the signature check
+  // inside /v1/agent-auth/token is the auth.
+  '/v1/agent-auth/challenge',
+  '/v1/agent-auth/token',
 ]);
 
 // Paths that only need to be accessible for pairing
