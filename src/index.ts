@@ -823,6 +823,11 @@ program
     const httpChannel = new HttpChannel({
       port: httpPort,
       host: (pf.host ?? '0.0.0.0') as string,
+      // PLAT-8691: self-scoped people-ops auth routes need the seat's own
+      // platform identity (same values AgentProcess was started with).
+      agentId: opts.agentId as string | undefined,
+      agentName: opts.agentName as string | undefined,
+      agentUsername: opts.agentUsername as string | undefined,
       getMessages: () => agent.getMessages(),
       getSessionId: () => agent.getSessionId(),
       getFanOutSettings: () => agent.getFanOutSettings(),

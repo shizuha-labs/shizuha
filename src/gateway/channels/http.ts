@@ -53,6 +53,11 @@ import { classifyGrokVoiceFailure, isGrokVoiceOmniModel } from '../../provider/g
 import { isLoopbackAddress, verifyVoiceS2SToken } from '../../voice-s2s/auth.js';
 import { GrokVoiceS2SSession, type VoiceS2SHost } from '../../voice-s2s/session.js';
 import { advertiseVoiceS2STools } from '../../voice-s2s/tools.js';
+import {
+  issueAgentGatewayChallenge,
+  exchangeAgentGatewayChallenge,
+} from '../../daemon/agent-auth.js';
+import type { AgentInfo } from '../../daemon/types.js';
 
 /** Pending SSE response slot — bridges inbox processing to HTTP response. */
 interface ResponseSlot {
@@ -86,6 +91,16 @@ export interface HttpChannelOptions {
   getRuntimeRollDrain?: () => RuntimeRollDrainSnapshot | null;
   /** Live S2S host — same ToolRegistry the text turn uses. */
   getVoiceS2SHost?: () => VoiceS2SHost | null;
+  /**
+   * PLAT-8691: the seat's own platform identity. When present, the gateway
+   * serves the self-scoped people-ops auth routes (/v1/agent-auth/*) so the
+   * client helper (src/auth/agent-gateway.ts, PLAT-7611) can mint gateway
+   * tokens on k8s seats — previously those routes existed only in daemon-mode
+   * startDashboard, so every seat failed people-ops calls with a 404.
+   */
+  agentId?: string;
+  agentName?: string;
+  agentUsername?: string;
 }
 
 export class HttpChannel implements Channel {
@@ -112,6 +127,9 @@ export class HttpChannel implements Channel {
   private armRuntimeRollDrain?: (request: RuntimeRollDrainRequest) => RuntimeRollDrainSnapshot;
   private getRuntimeRollDrain: () => RuntimeRollDrainSnapshot | null;
   private getVoiceS2SHost: () => VoiceS2SHost | null;
+  private agentId?: string;
+  private agentName?: string;
+  private agentUsername?: string;
   private runtimeRollIngressFenced = false;
 
   constructor(options: HttpChannelOptions = {}) {
@@ -132,6 +150,9 @@ export class HttpChannel implements Channel {
     this.armRuntimeRollDrain = options.armRuntimeRollDrain;
     this.getRuntimeRollDrain = options.getRuntimeRollDrain ?? (() => null);
     this.getVoiceS2SHost = options.getVoiceS2SHost ?? (() => null);
+    this.agentId = options.agentId;
+    this.agentName = options.agentName;
+    this.agentUsername = options.agentUsername;
   }
 
   async start(inbox: Inbox): Promise<void> {
@@ -301,8 +322,75 @@ export class HttpChannel implements Channel {
 
   // ── Route Registration ──
 
+  /**
+   * PLAT-8691: seat-scoped roster row for people-ops auth. A gateway process
+   * serves exactly one agent — itself — so the people-ops primitives
+   * (list_agents/pause_agent/resume_agent) authenticate against this row
+   * instead of the daemon roster that only `up` mode owns. The public key is
+   * read from ~/.shizuha/agents/{username}/identity/agent-keypair.json — the
+   * same file loadOrCreateAgentKeypair hands the client signer.
+   */
+  private selfAgentRow(): AgentInfo | null {
+    if (!this.agentUsername) return null;
+    return {
+      id: this.agentId || this.agentUsername,
+      name: this.agentName || this.agentUsername,
+      username: this.agentUsername,
+      email: '',
+      role: null,
+      team: null,
+      status: 'active',
+      // Required-by-type roster fields. The self-scoped row is an auth
+      // identity only — people-ops primitives authenticate against it and
+      // never read these (the daemon roster that owns real values is
+      // `up`-mode-only; a gateway process serves exactly one agent).
+      mcpServers: [],
+      personalityTraits: {},
+      skills: [],
+    };
+  }
+
+  private registerAgentAuthRoutes(): void {
+    const app = this.app!;
+    const self = this.selfAgentRow();
+    if (!self) return;
+    const matchesSelf = (agentId?: string) =>
+      !!agentId && (agentId === self.id || agentId === self.username);
+
+    app.post<{ Body: { agent_id?: string } }>('/v1/agent-auth/challenge', async (request, reply) => {
+      if (!matchesSelf(request.body?.agent_id)) {
+        return reply.status(404).send({ error: 'Agent not found' });
+      }
+      try {
+        return issueAgentGatewayChallenge(self);
+      } catch (err) {
+        return reply.status(400).send({ error: (err as Error).message });
+      }
+    });
+
+    app.post<{
+      Body: { agent_id?: string; challenge_id?: string; timestamp?: number; signature?: string };
+    }>('/v1/agent-auth/token', async (request, reply) => {
+      if (!matchesSelf(request.body?.agent_id)) {
+        return reply.status(404).send({ error: 'Agent not found' });
+      }
+      const { challenge_id, timestamp, signature } = request.body ?? {};
+      if (!challenge_id || typeof timestamp !== 'number' || !signature) {
+        return reply.status(400).send({ error: 'challenge_id, timestamp, and signature are required' });
+      }
+      try {
+        const token = exchangeAgentGatewayChallenge(self, challenge_id, timestamp, signature);
+        return { ok: true, ...token };
+      } catch (err) {
+        return reply.status(401).send({ error: (err as Error).message });
+      }
+    });
+  }
+
   private registerRoutes(): void {
     const app = this.app!;
+
+    this.registerAgentAuthRoutes();
 
     // Health check
     app.get('/health', async () => ({
