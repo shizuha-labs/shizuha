@@ -543,7 +543,12 @@ export function modelSupportsAppendOnlyToolActivation(model: string): boolean {
   // turns that into a registry call. Hosted grok/OpenAI/Claude stay off
   // this list — they reject undeclared functions.
   if (/^deepseek[-_/ .]?v4[-_/ .]?flash(?:$|[-_/ .])/.test(normalized)) return true;
-  if (/^glm-/.test(normalized)) return true;
+  // Accept every GLM-family spelling: `glm-5.3` (dash) and the Cortex
+  // workload spellings `glm5*`/`glm53-*` (no dash) — a seat whose model
+  // string misses this arm falls to the onToolResolved push, rewrites the
+  // tools HEAD and busts the resident KV prefix (PLAT-7397: ~92%
+  // re-prefill per dynamic activation on glm53-flash lanes).
+  if (/^glm[-_]?/.test(normalized)) return true;
   return false;
 }
 
