@@ -18,7 +18,7 @@ export function LocalModelCard({ onSaved }: { onSaved: (modelId: string) => void
   const [idBusy, setIdBusy] = useState(false);
   const [signedIn, setSignedIn] = useState(false);
   const short = useShortWindow();
-  const field = short ? 'sd-field px-3 py-1 text-sm' : 'sd-field px-3 py-2 text-sm';
+  const field = short ? 'sd-input px-3 py-1 text-sm' : 'sd-input px-3 py-2 text-sm';
   const button = short ? 'h-8' : 'h-10';
 
   useEffect(() => {

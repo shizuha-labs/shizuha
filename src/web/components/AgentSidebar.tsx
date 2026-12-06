@@ -172,9 +172,9 @@ export function AgentSidebar({
   if (!isOpen) return null;
 
   return (
-    <div className="sd-sidebar w-[85vw] max-w-[300px] flex-shrink-0 flex flex-col h-full">
+    <div className="w-[85vw] max-w-[300px] flex-shrink-0 sd-sidebar border-r border-white/[0.06] flex flex-col h-full">
       {/* Header */}
-      <div className="flex items-center justify-between px-4 py-3 border-b border-zinc-800">
+      <div className="flex items-center justify-between px-4 py-3 border-b border-white/[0.06]">
         <div>
           <h2 className="text-[11px] font-semibold uppercase tracking-[0.18em] text-zinc-500">Agents</h2>
           <p className="text-[10px] text-zinc-500 mt-0.5">
@@ -193,7 +193,7 @@ export function AgentSidebar({
           </button>
           <button
             onClick={onClose}
-            className="w-6 h-6 flex items-center justify-center text-zinc-500 hover:text-zinc-300 hover:bg-zinc-800 rounded transition-colors cursor-pointer lg:hidden"
+            className="w-6 h-6 flex items-center justify-center text-zinc-500 hover:text-zinc-300 hover:bg-white/[0.06] rounded transition-colors cursor-pointer lg:hidden"
             title="Close sidebar"
           >
           <svg width="14" height="14" viewBox="0 0 14 14" fill="none">
@@ -214,7 +214,7 @@ export function AgentSidebar({
             value={search}
             onChange={(e) => setSearch(e.target.value)}
             placeholder="Search agents..."
-            className="w-full px-3 py-1.5 bg-zinc-800 border border-zinc-700 rounded-lg text-sm text-zinc-200 placeholder:text-zinc-500 focus:outline-none focus:border-zinc-600"
+            className="w-full px-3 py-1.5 sd-input text-sm"
           />
         </div>
       )}
@@ -247,19 +247,23 @@ export function AgentSidebar({
                 setMenu({ x, y, agent });
               }}
               className={[
-                'w-full flex items-center gap-3 px-3 py-2.5 rounded-lg transition-colors cursor-pointer mt-0.5',
+                'w-full flex items-center gap-3 px-3 py-2.5 rounded-lg transition-colors cursor-pointer mt-0.5 relative',
                 isSelected
-                  ? 'bg-zinc-800 border-l-2 border-l-shizuha-500'
-                  : 'hover:bg-zinc-800/60',
+                  ? 'sd-nav-item-active'
+                  : 'sd-nav-item',
               ].join(' ')}
             >
+              {/* Live ring — ambient pulse on the selected agent's avatar while it runs */}
+              {isSelected && agent.status === 'running' && (
+                <span className="sd-live-ring" style={{ inset: '-1px', borderRadius: '0.5rem' }} />
+              )}
               {/* Avatar with status dot */}
               <div className="relative flex-shrink-0">
                 <div className={`w-10 h-10 rounded-full ${hashColor(agent.name)} flex items-center justify-center`}>
                   <span className="text-sm font-semibold text-white">{getInitials(agent.name)}</span>
                 </div>
                 {/* Status dot */}
-                <div className={`absolute -bottom-0.5 -right-0.5 w-3.5 h-3.5 rounded-full ${statusStyle.dot} border-2 border-zinc-900`} />
+                <div className={`absolute -bottom-0.5 -right-0.5 w-3.5 h-3.5 rounded-full ${statusStyle.dot} border-2 border-[#12121a]`} />
               </div>
 
               {/* Info */}

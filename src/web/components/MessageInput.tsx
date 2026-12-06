@@ -171,8 +171,8 @@ export function MessageInput({
 
   return (
     <div
-      className={`sd-composer shrink-0 px-3 sm:px-6 transition-colors ${short ? 'pb-1 pt-0' : 'pb-3 pt-1'} ${
-        isDragOver ? 'ring-1 ring-indigo-400/40' : ''
+      className={`border-t sd-bar shrink-0 px-3 sm:px-6 transition-colors ${short ? 'pb-1 pt-0' : 'pb-3 pt-1'} ${
+        isDragOver ? 'ring-1 ring-shizuha-400/40' : ''
       }`}
       onDragOver={handleDragOver}
       onDragLeave={handleDragLeave}
@@ -187,7 +187,7 @@ export function MessageInput({
                 <img
                   src={img.dataUrl}
                   alt={img.name || `Image ${i + 1}`}
-                  className="h-16 w-16 object-cover rounded-lg border border-zinc-700"
+                  className="h-16 w-16 object-cover rounded-lg sd-glass"
                 />
                 <button
                   onClick={() => removeImage(i)}
@@ -211,8 +211,8 @@ export function MessageInput({
         <div className="relative rounded-2xl bg-[#14141c] ring-1 ring-white/10 shadow-[0_24px_60px_-28px_rgba(0,0,0,0.85)]">
           <button
             onClick={() => fileInputRef.current?.click()}
-            className={`absolute left-3 z-10 flex items-center justify-center rounded-xl bg-white/5 text-zinc-400 hover:bg-white/10 hover:text-indigo-200 cursor-pointer ${short ? 'bottom-2 h-8 w-8' : 'bottom-3 h-9 w-9'}`}
-            title="Attach image"
+            className={`absolute left-3 z-10 flex items-center justify-center rounded-xl bg-white/[0.06] text-zinc-400 hover:bg-white/[0.12] hover:text-indigo-200 cursor-pointer transition-colors ${short ? 'bottom-2 h-8 w-8' : 'bottom-3 h-9 w-9'}`}
+            title="Attach image (paste or drag-drop)"
           >
             <svg className="w-4 h-4 text-zinc-400" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={2}>
               <rect x="3" y="3" width="18" height="18" rx="2" />
@@ -277,8 +277,8 @@ export function MessageInput({
                   : talkPhase === 'transcribing'
                     ? 'bg-amber-400 text-white cursor-wait'
                     : talkPhase === 'speaking'
-                      ? 'bg-indigo-600 text-white'
-                      : 'bg-white/5 text-zinc-400 hover:bg-white/10 hover:text-indigo-200'
+                      ? 'bg-shizuha-600 text-white hover:bg-shizuha-500'
+                      : 'bg-white/[0.06] text-zinc-400 hover:bg-white/[0.12] hover:text-indigo-200'
               }`}
               title={
                 talkPhase === 'recording' ? `Recording (${recordingDuration}s) — click to stop`
@@ -327,7 +327,7 @@ export function MessageInput({
                   ? 'bg-green-600 hover:bg-red-500'
                   : voiceCallState === 'connecting' || voiceCallState === 'ringing'
                     ? 'bg-amber-600 animate-pulse'
-                    : 'bg-zinc-800 hover:bg-zinc-700'
+                    : 'bg-white/[0.06] hover:bg-white/[0.12]'
               }`}
               title={
                 voiceCallState === 'active' ? `In call (${Math.floor(voiceCallDuration / 60)}:${(voiceCallDuration % 60).toString().padStart(2, '0')}) — click to hang up`
@@ -364,11 +364,11 @@ export function MessageInput({
             </div>
           )}
 
-          {/* Send sits with the home icon row. Stop stays beside it while streaming. */}
+          {/* Send sits with the voice icon row. Stop stays beside it while streaming. */}
           {isStreaming && onCancel && (
             <button
               onClick={onCancel}
-              className="flex-shrink-0 w-8 h-8 rounded-lg bg-zinc-700 hover:bg-red-600/80 flex items-center justify-center transition-colors cursor-pointer"
+              className="flex-shrink-0 w-8 h-8 rounded-lg bg-white/[0.08] hover:bg-red-600/80 flex items-center justify-center transition-colors cursor-pointer"
               title="Stop generation"
             >
               <svg className="w-3 h-3 text-zinc-300" viewBox="0 0 16 16" fill="currentColor">
@@ -379,7 +379,7 @@ export function MessageInput({
           <button
             onClick={handleSubmit}
             disabled={!value.trim() && images.length === 0}
-            className={`flex items-center justify-center rounded-xl bg-indigo-600 text-white hover:bg-indigo-500 disabled:opacity-25 disabled:cursor-not-allowed cursor-pointer ${short ? 'h-8 w-8' : 'h-9 w-9'}`}
+            className={`flex items-center justify-center rounded-xl bg-shizuha-600 text-white hover:bg-shizuha-500 disabled:bg-white/[0.06] disabled:cursor-not-allowed cursor-pointer transition-colors ${short ? 'h-8 w-8' : 'h-9 w-9'}`}
             title="Send (Enter)"
           >
             <svg className="h-4 w-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">

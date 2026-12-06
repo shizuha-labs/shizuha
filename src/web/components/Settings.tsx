@@ -2609,23 +2609,23 @@ function ChannelsSection({ data }: { data: SettingsData }) {
         <p className="text-[11px] text-zinc-500 mt-1">Attach your own Telegram or Discord bot to one local agent. No Shizuha ID.</p>
       </div>
       <label className="block text-xs text-zinc-400">Bot
-        <select className="sd-field mt-1 px-3 py-2 text-sm" value={kind} onChange={(e) => setKind(e.target.value as 'telegram' | 'discord')}>
+        <select className="sd-input mt-1 px-3 py-2 text-sm" value={kind} onChange={(e) => setKind(e.target.value as 'telegram' | 'discord')}>
           <option value="telegram">Telegram</option>
           <option value="discord">Discord</option>
         </select>
       </label>
       <label className="block text-xs text-zinc-400">Agent
-        <select className="sd-field mt-1 px-3 py-2 text-sm" value={agentUsername} onChange={(e) => setAgentUsername(e.target.value)}>
+        <select className="sd-input mt-1 px-3 py-2 text-sm" value={agentUsername} onChange={(e) => setAgentUsername(e.target.value)}>
           {data.agents.map((agent) => (
             <option key={agent.id} value={agent.username}>{agent.name} (@{agent.username})</option>
           ))}
         </select>
       </label>
       <label className="block text-xs text-zinc-400">Bot token
-        <input className="sd-field mt-1 px-3 py-2 text-sm" type="password" value={token} onChange={(e) => setToken(e.target.value)} placeholder="Paste the bot token" />
+        <input className="sd-input mt-1 px-3 py-2 text-sm" type="password" value={token} onChange={(e) => setToken(e.target.value)} placeholder="Paste the bot token" />
       </label>
       <label className="block text-xs text-zinc-400">Allowed chat or guild ids
-        <input className="sd-field mt-1 px-3 py-2 text-sm" value={allow} onChange={(e) => setAllow(e.target.value)} placeholder="Optional, comma-separated" />
+        <input className="sd-input mt-1 px-3 py-2 text-sm" value={allow} onChange={(e) => setAllow(e.target.value)} placeholder="Optional, comma-separated" />
       </label>
       {error && <p className="text-sm text-red-400">{error}</p>}
       {status && <p className="text-sm text-cyan-200">{status}</p>}
