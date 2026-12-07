@@ -2452,6 +2452,27 @@ export class AgentProcess {
     return this.config.agentId || this.config.agentUsername || `gateway:${this.cwd}`;
   }
 
+  /**
+   * Persist the exact admitted input. If a different row is still pending,
+   * reconcile it only when that message is already completed or is not this
+   * admitted head, then retry once. A genuinely different in-flight input
+   * still throws and becomes the turn error — it is not overwritten.
+   */
+  private deferProviderInputOrReconcile(notBefore: number, reason: string, msg: InboundMessage): void {
+    const owner = this.providerDeferralOwner();
+    const provider = this.provider?.name || 'unknown';
+    const payload = JSON.stringify(msg);
+    try {
+      this.store.deferProviderInput(owner, provider, this.model, notBefore, reason, msg.id, payload);
+    } catch (err) {
+      if ((err as Error).message !== 'Another provider input remains pending') throw err;
+      const reconciled = this.store.reconcileStaleProviderInput(owner, provider, this.model, msg.id);
+      if (!reconciled) throw err;
+      logger.warn({ messageId: msg.id }, 'Reconciled stale provider deferral that was no longer the admitted head');
+      this.store.deferProviderInput(owner, provider, this.model, notBefore, reason, msg.id, payload);
+    }
+  }
+
   private restoreProviderDeferredInputs(): void {
     const pending = this.store.pendingProviderInputs(this.providerDeferralOwner());
     const rows = pending.map((row: { messageId: string; payload: string }) => {
@@ -5005,8 +5026,7 @@ export class AgentProcess {
     if (!prewarmReady) {
       const saved = this.store.providerDeferral(this.providerDeferralOwner(), this.provider?.name || 'unknown', this.model);
       if (saved && saved.notBefore > Date.now()) {
-        this.store.deferProviderInput(this.providerDeferralOwner(), this.provider?.name || 'unknown', this.model,
-          saved.notBefore, saved.reason, msg.id, JSON.stringify(msg));
+        this.deferProviderInputOrReconcile(saved.notBefore, saved.reason, msg);
         this.inbox.resumeAdmitted([msg]);
         this.inbox.busy = false;
         return false;
@@ -5235,8 +5255,7 @@ export class AgentProcess {
         providerDeferred = true;
         // Commit before relinquishing the row. Connect remains unacknowledged;
         // startup restores this exact input even if the process exits now.
-        this.store.deferProviderInput(this.providerDeferralOwner(), this.provider?.name || 'unknown', this.model,
-          deferred.notBefore, deferred.reason, msg.id, JSON.stringify(msg));
+        this.deferProviderInputOrReconcile(deferred.notBefore, deferred.reason, msg);
         this.inbox.resumeAdmitted([msg]);
         this.recordRecentError(err instanceof GatewayCompactionFailure ? err.cause : err);
         logger.warn({ reason: deferred.reason, notBefore: deferred.notBefore, messageId: msg.id },
