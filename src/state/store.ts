@@ -454,6 +454,33 @@ export class StateStore {
     ).run(owner, provider, model, notBefore, reason);
   }
 
+  /**
+   * A pending row whose message is no longer the admitted inbox head (or whose
+   * Connect processing already completed) must not wedge every later turn.
+   * Returns true only when the stale payload was cleared. A still-live different
+   * input is left untouched so deferProviderInput keeps failing closed.
+   */
+  reconcileStaleProviderInput(owner: string, provider: string, model: string, admittedMessageId: string): boolean {
+    if (!owner || !provider || !model || !admittedMessageId) return false;
+    const current = this.providerDeferral(owner, provider, model);
+    if (!current?.messageId || current.messageId === admittedMessageId) return false;
+    let pendingId: string | null = null;
+    if (current.payload) {
+      try {
+        const parsed = JSON.parse(current.payload) as { id?: unknown };
+        if (typeof parsed.id === 'string') pendingId = parsed.id;
+      } catch { pendingId = null; }
+    }
+    // Clear only a payload that is exactly this pending row, is not the
+    // message now being admitted, and whose id is already marked completed.
+    // Any other payload is a live input and stays fail-closed.
+    if (pendingId === null || pendingId !== current.messageId) return false;
+    if (pendingId === admittedMessageId) return false;
+    if (!this.inboundProcessingCompleted('', pendingId)) return false;
+    this.completeProviderInput(owner, current.messageId);
+    return true;
+  }
+
   /** Persist provider authority and pending delivery together, before releasing admission. */
   deferProviderInput(owner: string, provider: string, model: string, notBefore: number,
     reason: string, messageId: string, payload: string): void {

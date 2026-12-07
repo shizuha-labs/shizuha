@@ -281,4 +281,35 @@ describe('Gateway typed provider admission deferral', () => {
     } finally {agent.store.close();}
   });
 
+  it('does not clear a live pending input just because its message id is marked completed', () => {
+    const {agent}=fixture();const owner=agent.providerDeferralOwner();
+    const live=message('live-head');
+    agent.store.deferProviderInput(owner,'fixture-provider','fixture-model',Date.now()+60_000,'residency_full',live.id,JSON.stringify(live));
+    agent.store.markInboundProcessingCompleted(agent.sessionId, live.id);
+    try {
+      expect(agent.store.reconcileStaleProviderInput(owner,'fixture-provider','fixture-model','live-head')).toBe(false);
+      expect(agent.store.pendingProviderInputs(owner)[0].messageId).toBe('live-head');
+    } finally {agent.store.close();}
+  });
+
+  it('reconciles a stale pending input that is no longer the admitted head and still refuses a live one', async () => {
+    const {agent,channel}=fixture();const owner=agent.providerDeferralOwner();
+    const stale=message('stale-head');
+    agent.store.deferProviderInput(owner,'fixture-provider','fixture-model',Date.now()+60_000,'residency_full',stale.id,JSON.stringify(stale));
+    agent.store.markInboundProcessingAdmitted(agent.sessionId, stale.id, 'connect');
+    agent.store.markInboundProcessingCompleted(agent.sessionId, stale.id);
+    agent.provider={name:'fixture-provider'};
+    agent.executeTurns=vi.fn().mockRejectedValue(Object.assign(new Error('residency occupied'),{status:503,residencyFull:true,retryInMs:50}));
+    try {
+      await agent.processInboxMessage(message('fresh-head'));
+      expect(agent.store.pendingProviderInputs(owner).map((row: {messageId: string}) => row.messageId)).toEqual(['fresh-head']);
+      expect(channel.ackProcessed).not.toHaveBeenCalled();
+      // A different in-flight input that is not completed and still names itself
+      // must not be overwritten.
+      expect(()=>agent.store.deferProviderInput(owner,'fixture-provider','fixture-model',Date.now()+1000,'residency_full','other',JSON.stringify(message('other')))).toThrow('Another provider input');
+      expect(agent.store.reconcileStaleProviderInput(owner,'fixture-provider','fixture-model','other')).toBe(false);
+      expect(agent.store.pendingProviderInputs(owner)[0].messageId).toBe('fresh-head');
+    } finally {agent.store.close();}
+  });
+
 });
